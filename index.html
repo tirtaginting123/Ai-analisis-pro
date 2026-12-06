@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI MTF Pro Terminal — Right-Side Price Labels</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --surface: rgba(14, 23, 44, 0.95);
+      --surface-2: #111d38;
+      --surface-3: #18284d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a78bfa;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: rgba(148, 163, 184, 0.16);
+      --shadow: 0 16px 36px rgba(2, 6, 23, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 6%, rgba(167, 139, 250, 0.10), transparent 36%),
+        var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.79rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    select, input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #04101f;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-primary:active { transform: scale(0.985); }
+
+    .signal-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 13px;
+    }
+
+    .signal-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .signal-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .tag {
+      background: rgba(5, 10, 20, 0.75);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+      font-size: 0.71rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 99px;
+    }
+
+    .chart-shell {
+      background: #050912;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 440px;
+    }
+
+    .reason-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reason-head h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tally-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .tally-buy {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: var(--green);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .tally-sell {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: var(--red);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .reason-block {
+      display: grid;
+      gap: 6px;
+    }
+
+    .reason-group-title {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .numbered-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+
+    .numbered-list li {
+      padding-left: 4px;
+    }
+
+    .empty-item {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .note-box {
+      background: rgba(5, 10, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: grid;
+      gap: 4px;
+      font-size: 0.81rem;
+      color: #cbd5e1;
+    }
+
+    .buy { color: var(--green); }
+    .sell { color: var(--red); }
+    .wait { color: var(--amber); }
+
+    .foot-note {
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>AI MTF Pro Analysis Terminal</h1>
+        <p id="metaLine">Menyiapkan analisa profesional...</p>
+      </div>
+      <div id="statusBadge" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="statusText">Menghubungkan...</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <div class="field">
+          <label for="pair">Pair</label>
+          <select id="pair">
+            <option value="BTCUSDT" selected>BTC / USDT</option>
+            <option value="ETHUSDT">ETH / USDT</option>
+            <option value="SOLUSDT">SOL / USDT</option>
+            <option value="XAUUSD">XAU / USD (Gold)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tf">Timeframe</label>
+          <select id="tf">
+            <option value="1m">1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="30m" selected>30m</option>
+            <option value="1h">1h</option>
+            <option value="4h">4h</option>
+            <option value="1d">1d</option>
+            <option value="1w">1w</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="htf">Tren Atas (HTF)</label>
+          <select id="htf">
+            <option value="1h">1h</option>
+            <option value="4h" selected>4h</option>
+            <option value="1d">1d</option>
+            <option value="1w">1w</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rr">Risk : Reward</label>
+          <select id="rr">
+            <option value="1.5">1 : 1.5</option>
+            <option value="2" selected>1 : 2.0</option>
+            <option value="2.5">1 : 2.5</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newsMin">News Besar (Menit)</label>
+          <input id="newsMin" type="number" min="0" max="999" value="120" />
+        </div>
+        <div class="field">
+          <label for="feedUrl">URL Feed Broker / API</label>
+          <input id="feedUrl" type="text" placeholder="Kosong = REST/WS Kripto" />
+        </div>
+        <div class="field">
+          <button id="btnAnalyze" class="btn-primary" type="button">Analisa Ulang</button>
+        </div>
+      </div>
+
+      <div class="signal-strip">
+        <div id="signalHeadline" class="signal-title wait">MENUNGGU ANALISA...</div>
+        <div id="signalTags" class="signal-tags"></div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span>EMA20 / Retest</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>EMA50</span>
+        <span class="legend-item"><span class="swatch" style="background:#10b981;"></span>Strong Support (3-5x)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f43f5e;"></span>Strong Resistance (3-5x)</span>
+        <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span>Setup Entry</span>
+        <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span>SL</span>
+        <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span>TP1 / TP2</span>
+      </div>
+
+      <div class="chart-shell">
+        <canvas id="mtfChart"></canvas>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="reason-head">
+        <h2 id="reasonTitle">Alasan Analisa [30m / 4h]</h2>
+        <div id="tallyBadges" class="tally-badges"></div>
+      </div>
+
+      <div class="reason-block">
+        <div class="reason-group-title buy">Buy</div>
+        <ol id="buyReasonList" class="numbered-list"></ol>
+      </div>
+
+      <div class="reason-block">
+        <div class="reason-group-title sell">Sell</div>
+        <ol id="sellReasonList" class="numbered-list"></ol>
+      </div>
+
+      <div id="extraNotesBox" class="note-box"></div>
+      <div class="foot-note">Harga Buy / Entry, SL, TP1, dan TP2 ditampilkan di sisi kanan chart agar mudah dibaca.</div>
+    </section>
+  </div>
+
+  <script>
+    const TF_SECONDS = {
+      "1m": 60, "5m": 300, "15m": 900, "30m": 1800,
+      "1h": 3600, "4h": 14400, "1d": 86400, "1w": 604800
+    };
+
+    const state = {
+      symbol: "BTCUSDT",
+      tf: "30m",
+      htf: "4h",
+      candles: [],
+      htfCandles: [],
+      signal: null,
+      snapshotTime: "",
+      ws: null,
+      pollTimer: null,
+      isBinanceLive: false,
+      loading: false
+    };
+
+    const el = {
+      pair: document.getElementById("pair"),
+      tf: document.getElementById("tf"),
+      htf: document.getElementById("htf"),
+      rr: document.getElementById("rr"),
+      newsMin: document.getElementById("newsMin"),
+      feedUrl: document.getElementById("feedUrl"),
+      btnAnalyze: document.getElementById("btnAnalyze"),
+      badge: document.getElementById("statusBadge"),
+      statusText: document.getElementById("statusText"),
+      meta: document.getElementById("metaLine"),
+      signalHeadline: document.getElementById("signalHeadline"),
+      signalTags: document.getElementById("signalTags"),
+      canvas: document.getElementById("mtfChart"),
+      reasonTitle: document.getElementById("reasonTitle"),
+      tallyBadges: document.getElementById("tallyBadges"),
+      buyReasonList: document.getElementById("buyReasonList"),
+      sellReasonList: document.getElementById("sellReasonList"),
+      extraNotesBox: document.getElementById("extraNotesBox")
+    };
+
+    function fmt(n) {
+      if (!n || Number.isNaN(n)) return "-";
+      return n >= 100
+        ? n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    }
+
+    function setBadge(text, colorCss) {
+      el.statusText.textContent = text;
+      el.badge.style.color = colorCss;
+    }
+
+    function isWeekendClosed() {
+      const d = new Date().getUTCDay();
+      return d === 0 || d === 6;
+    }
+
+    function getMarketSession() {
+      if (state.symbol === "XAUUSD" && isWeekendClosed()) return "WEEKEND CLOSED";
+      const utcH = new Date().getUTCHours();
+      if (utcH >= 0 && utcH < 8) return "ASIA";
+      if (utcH >= 8 && utcH < 13) return "LONDON";
+      if (utcH >= 13 && utcH < 21) return "NEW YORK";
+      return "LATE NY";
+    }
+
+    function normalizeCandles(rawList, interval) {
+      if (!Array.isArray(rawList)) return [];
+      const tfSec = TF_SECONDS[interval] || 60;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startBucket = nowSec - (rawList.length - 1) * tfSec;
+
+      return rawList.map((item, idx) => {
+        const rawTime = item.time ?? item[0];
+        const parsedSec = typeof rawTime === "number"
+          ? (rawTime > 1e12 ? Math.floor(rawTime / 1000) : Math.floor(rawTime))
+          : (startBucket + idx * tfSec);
+        return {
+          time: parsedSec,
+          open: parseFloat(item.open ?? item[1]),
+          high: parseFloat(item.high ?? item[2]),
+          low: parseFloat(item.low ?? item[3]),
+          close: parseFloat(item.close ?? item[4])
+        };
+      }).filter(c => ![c.open, c.high, c.low, c.close].some(Number.isNaN));
+    }
+
+    async function fetchBinanceKlines(symbol, interval, limit = 100) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}&limit=${limit}`;
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        return normalizeCandles(rows, interval);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchCustomKlines(baseUrl, symbol, interval) {
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      const url = `${baseUrl}${sep}symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const arr = Array.isArray(json) ? json : (json.candles || json.data || []);
+      const parsed = normalizeCandles(arr, interval);
+      if (!parsed.length) throw new Error("Format candle kosong");
+      return parsed;
+    }
+
+    function calcEMA(values, period) {
+      if (!values.length) return [];
+      const k = 2 / (period + 1);
+      const out = [];
+      let ema = values[0];
+      for (let i = 0; i < values.length; i++) {
+        ema = i === 0 ? values[0] : values[i] * k + ema * (1 - k);
+        out.push(ema);
+      }
+      return out;
+    }
+
+    function calcRSI(closes, period = 14) {
+      if (closes.length <= period) return 50;
+      let gains = 0, losses = 0;
+      for (let i = closes.length - period; i < closes.length; i++) {
+        const diff = closes[i] - closes[i - 1];
+        if (diff > 0) gains += diff; else losses += Math.abs(diff);
+      }
+      const avgLoss = losses / period;
+      if (avgLoss === 0) return 100;
+      return 100 - (100 / (1 + (gains / period) / avgLoss));
+    }
+
+    function calcStochastic(candles, kPeriod = 5, dPeriod = 3, smooth = 3) {
+      if (candles.length < kPeriod + dPeriod + smooth) {
+        return { k: 50, d: 50, prevK: 50, prevD: 50 };
+      }
+      const rawK = [];
+      for (let i = kPeriod - 1; i < candles.length; i++) {
+        const slice = candles.slice(i - kPeriod + 1, i + 1);
+        const lowestLow = Math.min(...slice.map(c => c.low));
+        const highestHigh = Math.max(...slice.map(c => c.high));
+        const denom = Math.max(highestHigh - lowestLow, 1e-9);
+        rawK.push(((candles[i].close - lowestLow) / denom) * 100);
+      }
+      const smoothedK = calcEMA(rawK, smooth);
+      const dSeries = calcEMA(smoothedK, dPeriod);
+      return {
+        k: smoothedK.at(-1) ?? 50,
+        d: dSeries.at(-1) ?? 50,
+        prevK: smoothedK.at(-2) ?? smoothedK.at(-1) ?? 50,
+        prevD: dSeries.at(-2) ?? dSeries.at(-1) ?? 50
+      };
+    }
+
+    function calcATR(candles, period = 14) {
+      if (candles.length < 2) return (candles[0]?.close || 100) * 0.004;
+      const trs = [];
+      for (let i = 1; i < candles.length; i++) {
+        const c = candles[i], prev = candles[i - 1].close;
+        trs.push(Math.max(c.high - c.low, Math.abs(c.high - prev), Math.abs(c.low - prev)));
+      }
+      const slice = trs.slice(-period);
+      return slice.reduce((a, b) => a + b, 0) / slice.length;
+    }
+
+    function findStrongSR(candles, atr) {
+      const price = candles.at(-1)?.close ?? 0;
+      const tol = Math.max(atr * 0.45, price * 0.0012);
+      const pivots = [];
+
+      for (let i = 2; i < candles.length - 1; i++) {
+        if (candles[i].high >= candles[i - 1].high && candles[i].high >= candles[i + 1].high) {
+          pivots.push(candles[i].high);
+        }
+        if (candles[i].low <= candles[i - 1].low && candles[i].low <= candles[i + 1].low) {
+          pivots.push(candles[i].low);
+        }
+      }
+
+      const clusters = [];
+      for (const p of pivots) {
+        const found = clusters.find(cl => Math.abs(cl.avg - p) <= tol);
+        if (found) {
+          found.pts.push(p);
+          found.avg = found.pts.reduce((a, b) => a + b, 0) / found.pts.length;
+        } else {
+          clusters.push({ avg: p, pts: [p] });
+        }
+      }
+
+      const levels = clusters.map(cl => {
+        const touches = cl.pts.length;
+        return { price: cl.avg, touches, strong3to5: touches >= 3 && touches <= 5 };
+      });
+
+      const selectLevel = (predicate) => {
+        const matched = levels.filter(predicate);
+        if (!matched.length) return null;
+        const ideal = matched.filter(x => x.strong3to5);
+        const pool = ideal.length ? ideal : matched;
+        pool.sort((a, b) => {
+          if (a.strong3to5 !== b.strong3to5) return a.strong3to5 ? -1 : 1;
+          if (b.touches !== a.touches) return b.touches - a.touches;
+          return Math.abs(a.price - price) - Math.abs(b.price - price);
+        });
+        return pool[0];
+      };
+
+      const strongSup = selectLevel(x => x.price <= price * 1.012) || {
+        price: Math.min(...candles.slice(-25).map(c => c.low)),
+        touches: 3,
+        strong3to5: true
+      };
+
+      const strongRes = selectLevel(x => x.price >= price * 0.988) || {
+        price: Math.max(...candles.slice(-25).map(c => c.high)),
+        touches: 3,
+        strong3to5: true
+      };
+
+      return { strongSup, strongRes, tol };
+    }
+
+    function findSupplyDemandAndFVG(candles, atr) {
+      const price = candles.at(-1)?.close ?? 0;
+      const pad = Math.max(atr * 0.4, price * 0.001);
+      let demandZone = null;
+      let supplyZone = null;
+      let fvgZone = null;
+
+      for (let i = candles.length - 4; i >= 2; i--) {
+        const base = candles[i - 1], n1 = candles[i], n2 = candles[i + 1];
+        if (!demandZone && n1.close > n1.open && n2.close > n2.open && (n1.close - base.high) >= atr * 0.85 && base.low <= price) {
+          demandZone = { low: Math.min(base.low, n1.low), high: Math.max(base.high, n1.open), mid: (Math.min(base.low, n1.low) + Math.max(base.high, n1.open)) / 2 };
+        }
+        if (!supplyZone && n1.close < n1.open && n2.close < n2.open && (base.low - n1.close) >= atr * 0.85 && base.high >= price) {
+          supplyZone = { low: Math.min(base.low, n1.open), high: Math.max(base.high, n1.high), mid: (Math.min(base.low, n1.open) + Math.max(base.high, n1.high)) / 2 };
+        }
+        if (!fvgZone && i >= 1 && i + 1 < candles.length) {
+          const cPrev = candles[i - 1], cNext = candles[i + 1];
+          if (cNext.low > cPrev.high) fvgZone = { low: cPrev.high, high: cNext.low, dir: "BULL" };
+          else if (cNext.high < cPrev.low) fvgZone = { low: cNext.high, high: cPrev.low, dir: "BEAR" };
+        }
+        if (demandZone && supplyZone && fvgZone) break;
+      }
+
+      if (!demandZone) {
+        const l20 = Math.min(...candles.slice(-20).map(c => c.low));
+        demandZone = { low: l20, high: l20 + pad, mid: l20 + pad * 0.5 };
+      }
+      if (!supplyZone) {
+        const h20 = Math.max(...candles.slice(-20).map(c => c.high));
+        supplyZone = { low: h20 - pad, high: h20, mid: h20 - pad * 0.5 };
+      }
+
+      return { demandZone, supplyZone, fvgZone };
+    }
+
+    function detectPatterns(candles, atr) {
+      const price = candles.at(-1)?.close ?? 0;
+      const tol = Math.max(atr * 0.45, price * 0.0012);
+      const highs = [], lows = [];
+      for (let i = 2; i < candles.length - 2; i++) {
+        if (candles[i].high > candles[i - 1].high && candles[i].high >= candles[i + 1].high) highs.push(candles[i].high);
+        if (candles[i].low < candles[i - 1].low && candles[i].low <= candles[i + 1].low) lows.push(candles[i].low);
+      }
+
+      let reversal = { name: "Tidak ada pola reversal mayor", bias: "NETRAL" };
+      let continuation = { name: "Tidak ada pola continuation mayor", bias: "NETRAL" };
+
+      if (lows.length >= 2 && Math.abs(lows.at(-1) - lows.at(-2)) <= tol) {
+        reversal = { name: "Double Bottom (Bullish Reversal)", bias: "BULL" };
+      } else if (highs.length >= 2 && Math.abs(highs.at(-1) - highs.at(-2)) <= tol) {
+        reversal = { name: "Double Top (Bearish Reversal)", bias: "BEAR" };
+      } else if (highs.length >= 3) {
+        const [a, b, c] = highs.slice(-3);
+        if (b > a + tol * 0.6 && b > c + tol * 0.6) reversal = { name: "Head & Shoulders (Bearish Reversal)", bias: "BEAR" };
+      } else if (lows.length >= 3) {
+        const [a, b, c] = lows.slice(-3);
+        if (b < a - tol * 0.6 && b < c - tol * 0.6) reversal = { name: "Inverse Head & Shoulders (Bullish Reversal)", bias: "BULL" };
+      }
+
+      if (reversal.bias === "NETRAL" && candles.length >= 3) {
+        const prev = candles[candles.length - 3];
+        const curr = candles[candles.length - 2];
+        const body = Math.abs(curr.close - curr.open);
+        const prevBody = Math.abs(prev.close - prev.open);
+        if (prev.close < prev.open && curr.close > curr.open && curr.close >= prev.open && body > prevBody) {
+          reversal = { name: "Bullish Engulfing (Reversal)", bias: "BULL" };
+        } else if (prev.close > prev.open && curr.close < curr.open && curr.close <= prev.open && body > prevBody) {
+          reversal = { name: "Bearish Engulfing (Reversal)", bias: "BEAR" };
+        }
+      }
+
+      if (candles.length >= 16) {
+        const priorMove = candles.at(-7).close - candles.at(-15).close;
+        const box = candles.slice(-6);
+        const boxRange = Math.max(...box.map(x => x.high)) - Math.min(...box.map(x => x.low));
+        if (priorMove > atr * 2.0 && boxRange <= atr * 1.65) {
+          continuation = { name: "Bull Flag (Continuation)", bias: "BULL" };
+        } else if (priorMove < -atr * 2.0 && boxRange <= atr * 1.65) {
+          continuation = { name: "Bear Flag (Continuation)", bias: "BEAR" };
+        }
+      }
+      if (continuation.bias === "NETRAL" && highs.length >= 2 && lows.length >= 2) {
+        const hShrink = highs.at(-1) < highs.at(-2);
+        const lRise = lows.at(-1) > lows.at(-2);
+        if (hShrink && lRise) continuation = { name: "Symmetrical Triangle (Continuation)", bias: "BOTH" };
+        else if (lRise && Math.abs(highs.at(-1) - highs.at(-2)) <= tol) continuation = { name: "Ascending Triangle (Bullish Continuation)", bias: "BULL" };
+        else if (hShrink && Math.abs(lows.at(-1) - lows.at(-2)) <= tol) continuation = { name: "Descending Triangle (Bearish Continuation)", bias: "BEAR" };
+      }
+
+      return { reversal, continuation };
+    }
+
+    function evaluateProAnalysis() {
+      const c = state.candles;
+      const h = state.htfCandles;
+      const closes = c.map(x => x.close);
+      const ema20 = calcEMA(closes, 20).at(-1);
+      const ema50 = calcEMA(closes, 50).at(-1);
+      const rsi = calcRSI(closes, 14);
+      const stoch = calcStochastic(c, 5, 3, 3);
+      const atr = calcATR(c, 14);
+      const price = closes.at(-1);
+      const prevClose = closes.at(-2) ?? price;
+
+      const { strongSup, strongRes, tol } = findStrongSR(c, atr);
+      const { demandZone, supplyZone, fvgZone } = findSupplyDemandAndFVG(c, atr);
+      const patterns = detectPatterns(c, atr);
+      const session = getMarketSession();
+
+      const rawNewsMin = parseFloat(el.newsMin.value);
+      const newsMin = Number.isNaN(rawNewsMin) ? 999 : Math.max(0, rawNewsMin);
+      const highImpactNewsSoon = newsMin <= 30;
+      const newsStatus = highImpactNewsSoon ? `NEWS ALERT (${newsMin}m)` : `NEWS AMAN (${newsMin}m)`;
+
+      const hCloses = h.map(x => x.close);
+      const htfEma20 = calcEMA(hCloses, 20).at(-1) ?? price;
+      const htfEma50 = calcEMA(hCloses, 50).at(-1) ?? price;
+      const htfBias = htfEma20 > htfEma50 ? "BULLISH" : htfEma20 < htfEma50 ? "BEARISH" : "NETRAL";
+
+      const rr = parseFloat(el.rr.value) || 2;
+      const slDist = Math.max(atr * 1.35, price * 0.002);
+
+      const resBroken = price > strongRes.price + tol * 0.25;
+      const resJustBroken = resBroken && prevClose <= strongRes.price + tol * 0.65;
+      const atResistance = !resBroken && Math.abs(price - strongRes.price) <= tol * 1.1;
+
+      const supBroken = price < strongSup.price - tol * 0.25;
+      const supJustBroken = supBroken && prevClose >= strongSup.price - tol * 0.65;
+      const atSupport = !supBroken && Math.abs(price - strongSup.price) <= tol * 1.1;
+
+      const rsiBuyOk = rsi >= 38 && rsi <= 72;
+      const stochBuyOk = stoch.k <= 88 && stoch.d <= 88 && ((stoch.prevK <= stoch.prevD && stoch.k > stoch.d) || (stoch.k >= stoch.d && stoch.k >= 22));
+      const buyOscOk = rsiBuyOk && stochBuyOk;
+
+      const rsiSellOk = rsi >= 28 && rsi <= 65;
+      const stochSellOk = stoch.k >= 12 && stoch.d >= 12 && ((stoch.prevK >= stoch.prevD && stoch.k < stoch.d) || (stoch.k <= stoch.d && stoch.k <= 78));
+      const sellOscOk = rsiSellOk && stochSellOk;
+
+      const buyReasons = [];
+      const sellReasons = [];
+      const extraNotes = [];
+
+      if (htfBias === "BULLISH") buyReasons.push(`Bias tren atas [${state.htf}] BULLISH (EMA20 > EMA50).`);
+      if (ema20 >= ema50) buyReasons.push(`AVG EMA20 (${fmt(ema20)}) >= EMA50 (${fmt(ema50)}) pada [${state.tf}].`);
+      if (price >= ema50 || resBroken) buyReasons.push(`Struktur BUY: harga di atas EMA50 atau sudah menembus Resistance $${fmt(strongRes.price)} [${strongRes.touches}x].`);
+      if (buyOscOk) buyReasons.push(`RSI(14) ${rsi.toFixed(1)} & Stoch(5,3,3) ${stoch.k.toFixed(1)}/${stoch.d.toFixed(1)} mendukung BUY.`);
+      if (price <= demandZone.high + atr * 0.4 || (fvgZone && fvgZone.dir === "BULL")) buyReasons.push(`Zona Demand ($${fmt(demandZone.low)}–$${fmt(demandZone.high)})${fvgZone && fvgZone.dir === "BULL" ? " & Bullish FVG" : ""} mendukung pantulan naik.`);
+      if (patterns.reversal.bias === "BULL") buyReasons.push(`Pola Reversal: ${patterns.reversal.name}.`);
+      if (patterns.continuation.bias === "BULL" || patterns.continuation.bias === "BOTH") buyReasons.push(`Pola Continuation: ${patterns.continuation.name}.`);
+      if (resBroken) buyReasons.push(`Breakout Resistance $${fmt(strongRes.price)} [${strongRes.touches}x] terdeteksi (potensi RBS / retest).`);
+
+      if (htfBias === "BEARISH") sellReasons.push(`Bias tren atas [${state.htf}] BEARISH (EMA20 < EMA50).`);
+      if (ema20 <= ema50) sellReasons.push(`AVG EMA20 (${fmt(ema20)}) <= EMA50 (${fmt(ema50)}) pada [${state.tf}].`);
+      if (price <= ema50 || supBroken) sellReasons.push(`Struktur SELL: harga di bawah EMA50 atau sudah menembus Support $${fmt(strongSup.price)} [${strongSup.touches}x].`);
+      if (sellOscOk) sellReasons.push(`RSI(14) ${rsi.toFixed(1)} & Stoch(5,3,3) ${stoch.k.toFixed(1)}/${stoch.d.toFixed(1)} mendukung SELL.`);
+      if (price >= supplyZone.low - atr * 0.4 || (fvgZone && fvgZone.dir === "BEAR")) sellReasons.push(`Zona Supply ($${fmt(supplyZone.low)}–$${fmt(supplyZone.high)})${fvgZone && fvgZone.dir === "BEAR" ? " & Bearish FVG" : ""} mendukung penolakan turun.`);
+      if (patterns.reversal.bias === "BEAR") sellReasons.push(`Pola Reversal: ${patterns.reversal.name}.`);
+      if (patterns.continuation.bias === "BEAR" || patterns.continuation.bias === "BOTH") sellReasons.push(`Pola Continuation: ${patterns.continuation.name}.`);
+      if (supBroken) sellReasons.push(`Breakdown Support $${fmt(strongSup.price)} [${strongSup.touches}x] terdeteksi (potensi SBR / retest).`);
+
+      const buyCount = buyReasons.length;
+      const sellCount = sellReasons.length;
+      const leanBuy = !highImpactNewsSoon && buyCount > sellCount && buyCount >= 3;
+      const leanSell = !highImpactNewsSoon && sellCount > buyCount && sellCount >= 3;
+
+      if (highImpactNewsSoon) {
+        extraNotes.push(`News Guard aktif (${newsMin}m <= 30m): tahan entry baru saat berita besar.`);
+        extraNotes.push(`Strong Sup $${fmt(strongSup.price)} [${strongSup.touches}x] | Strong Res $${fmt(strongRes.price)} [${strongRes.touches}x].`);
+        state.signal = { action: "WAIT (NEWS GUARD)", css: "wait", score: `Buy ${buyCount} • Sell ${sellCount}`, setupEntry: null, retestEntry: null, retestLow: null, retestHigh: null, sl: null, tp1: null, tp2: null, rr, strongSup, strongRes, demandZone, supplyZone, rsi, stoch, atr, patterns, session, newsStatus, price, buyCount, sellCount, buyReasons, sellReasons, extraNotes };
+      } else if (leanBuy) {
+        const fullBuy = buyOscOk && buyCount >= 5;
+        if (!buyOscOk) extraNotes.push(`Hati-hati: osilator belum penuh ideal (RSI ${rsi.toFixed(1)}, Stoch ${stoch.k.toFixed(1)}/${stoch.d.toFixed(1)}).`);
+        if (atResistance) extraNotes.push(`Hati-hati: harga berada di Strong Resistance $${fmt(strongRes.price)} [${strongRes.touches}x] — rawan rejection turun.`);
+        if (resBroken) extraNotes.push(`Breakout Resistance $${fmt(strongRes.price)} [${strongRes.touches}x] sudah tembus${resJustBroken ? " baru saja" : ""} — awasi fakeout & tunggu retest RBS.`);
+
+        const retestEntry = resBroken
+          ? Math.max(strongRes.price, Math.min(price, ema20))
+          : Math.min(price, Math.max(strongSup.price, demandZone.mid, ema20));
+        const setupEntry = price;
+        const sl = Math.min(retestEntry - slDist, (resBroken ? strongRes.price : strongSup.price) - atr * 0.25);
+        const riskDist = Math.max(retestEntry - sl, price * 0.0015);
+        const tp1 = retestEntry + riskDist;
+        const tp2 = retestEntry + riskDist * rr;
+
+        const actionLabel = resBroken
+          ? (fullBuy ? "BUY BREAKOUT + RETEST" : "BUY BREAKOUT HATI-HATI")
+          : (fullBuy ? "BUY PRO SETUP" : "BUY HATI-HATI");
+
+        extraNotes.push(`Level BUY di kanan chart: Entry $${fmt(setupEntry)} / Retest $${fmt(retestEntry)} | SL $${fmt(sl)} | TP1 $${fmt(tp1)} | TP2 $${fmt(tp2)}.`);
+
+        state.signal = {
+          action: actionLabel,
+          css: fullBuy ? "buy" : "wait",
+          score: `Buy ${buyCount} • Sell ${sellCount}`,
+          setupEntry, retestEntry,
+          retestLow: retestEntry - atr * 0.3,
+          retestHigh: retestEntry + atr * 0.3,
+          sl, tp1, tp2, rr, strongSup, strongRes, demandZone, supplyZone, rsi, stoch, atr, patterns, session, newsStatus, price,
+          buyCount, sellCount, buyReasons, sellReasons, extraNotes
+        };
+      } else if (leanSell) {
+        const fullSell = sellOscOk && sellCount >= 5;
+        if (!sellOscOk) extraNotes.push(`Hati-hati: osilator belum penuh ideal (RSI ${rsi.toFixed(1)}, Stoch ${stoch.k.toFixed(1)}/${stoch.d.toFixed(1)}).`);
+        if (atSupport) extraNotes.push(`Hati-hati: harga berada di Strong Support $${fmt(strongSup.price)} [${strongSup.touches}x] — rawan bounce naik.`);
+        if (supBroken) extraNotes.push(`Breakdown Support $${fmt(strongSup.price)} [${strongSup.touches}x] sudah tembus${supJustBroken ? " baru saja" : ""} — awasi fakeout & tunggu retest SBR.`);
+
+        const retestEntry = supBroken
+          ? Math.min(strongSup.price, Math.max(price, ema20))
+          : Math.max(price, Math.min(strongRes.price, supplyZone.mid, ema20));
+        const setupEntry = price;
+        const sl = Math.max(retestEntry + slDist, (supBroken ? strongSup.price : strongRes.price) + atr * 0.25);
+        const riskDist = Math.max(sl - retestEntry, price * 0.0015);
+        const tp1 = retestEntry - riskDist;
+        const tp2 = retestEntry - riskDist * rr;
+
+        const actionLabel = supBroken
+          ? (fullSell ? "SELL BREAKDOWN + RETEST" : "SELL BREAKDOWN HATI-HATI")
+          : (fullSell ? "SELL PRO SETUP" : "SELL HATI-HATI");
+
+        extraNotes.push(`Level SELL di kanan chart: Entry $${fmt(setupEntry)} / Retest $${fmt(retestEntry)} | SL $${fmt(sl)} | TP1 $${fmt(tp1)} | TP2 $${fmt(tp2)}.`);
+
+        state.signal = {
+          action: actionLabel,
+          css: fullSell ? "sell" : "wait",
+          score: `Buy ${buyCount} • Sell ${sellCount}`,
+          setupEntry, retestEntry,
+          retestLow: retestEntry - atr * 0.3,
+          retestHigh: retestEntry + atr * 0.3,
+          sl, tp1, tp2, rr, strongSup, strongRes, demandZone, supplyZone, rsi, stoch, atr, patterns, session, newsStatus, price,
+          buyCount, sellCount, buyReasons, sellReasons, extraNotes
+        };
+      } else {
+        extraNotes.push(`Belum ada kecenderungan kuat (Buy ${buyCount} vs Sell ${sellCount}).`);
+        if (atResistance || resBroken) extraNotes.push(`Resistance $${fmt(strongRes.price)} [${strongRes.touches}x]: ${resBroken ? "sudah ditembus (awasi retest/fakeout)" : "sedang diuji (rawan rejection)"}.`);
+        if (atSupport || supBroken) extraNotes.push(`Support $${fmt(strongSup.price)} [${strongSup.touches}x]: ${supBroken ? "sudah ditembus (awasi retest/fakeout)" : "sedang diuji (rawan bounce)"}.`);
+        extraNotes.push(`RSI ${rsi.toFixed(1)} | Stoch ${stoch.k.toFixed(1)}/${stoch.d.toFixed(1)} | ATR $${fmt(atr)} | ${newsStatus}.`);
+        state.signal = { action: "WAIT (NO BIAS)", css: "wait", score: `Buy ${buyCount} • Sell ${sellCount}`, setupEntry: null, retestEntry: null, retestLow: null, retestHigh: null, sl: null, tp1: null, tp2: null, rr, strongSup, strongRes, demandZone, supplyZone, rsi, stoch, atr, patterns, session, newsStatus, price, buyCount, sellCount, buyReasons, sellReasons, extraNotes };
+      }
+    }
+
+    function checkSetupCompletionWarning(s, livePrice) {
+      if (!s || s.tp1 === null || s.retestEntry === null) return "";
+      const isBuy = s.action.includes("BUY");
+      if (isBuy && livePrice >= s.tp1 && livePrice > s.retestEntry) {
+        return " • TP1 sudah tersentuh sebelum retest (klik Analisa Ulang)";
+      }
+      if (!isBuy && livePrice <= s.tp1 && livePrice < s.retestEntry) {
+        return " • TP1 sudah tersentuh sebelum retest (klik Analisa Ulang)";
+      }
+      return "";
+    }
+
+    function renderNumberedList(container, items, emptyLabel) {
+      if (!items.length) {
+        container.innerHTML = `<li class="empty-item">1. ${emptyLabel}</li>`;
+        return;
+      }
+      container.innerHTML = items.map((text, idx) => `<li>${idx + 1}. ${text}</li>`).join("");
+    }
+
+    function renderView() {
+      const s = state.signal;
+      if (!s) return;
+      const livePrice = state.candles.at(-1)?.close ?? s.price;
+      const tpWarn = checkSetupCompletionWarning(s, livePrice);
+
+      el.meta.textContent = `Analisa ${state.snapshotTime} • ${state.symbol} [${state.tf} / HTF ${state.htf}] • Live $${fmt(livePrice)} • Sesi ${s.session}${tpWarn}`;
+      el.signalHeadline.className = `signal-title ${s.css}`;
+      el.signalHeadline.textContent = `${s.action} [TERKUNCI]`;
+
+      el.signalTags.innerHTML = [
+        s.score,
+        `Sup $${fmt(s.strongSup.price)} (${s.strongSup.touches}x)`,
+        `Res $${fmt(s.strongRes.price)} (${s.strongRes.touches}x)`,
+        `RSI ${s.rsi.toFixed(1)}`,
+        `Stoch ${s.stoch.k.toFixed(0)}/${s.stoch.d.toFixed(0)}`,
+        s.newsStatus
+      ].map(t => `<span class="tag">${t}</span>`).join("");
+
+      el.reasonTitle.innerHTML = `Alasan <span class="${s.css}">${s.action}</span> [${state.tf} / ${state.htf}]`;
+      el.tallyBadges.innerHTML = `
+        <span class="tally-buy">Buy: ${s.buyCount}</span>
+        <span class="tally-sell">Sell: ${s.sellCount}</span>
+      `;
+
+      renderNumberedList(el.buyReasonList, s.buyReasons, "Tidak ada alasan BUY aktif saat ini.");
+      renderNumberedList(el.sellReasonList, s.sellReasons, "Tidak ada alasan SELL aktif saat ini.");
+      el.extraNotesBox.innerHTML = s.extraNotes.map(n => `<div>• ${n}</div>`).join("");
+    }
+
+    function drawChart() {
+      const canvas = el.canvas;
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, canvas.getBoundingClientRect().width || 600);
+      const h = 440;
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const total = state.candles.length;
+      if (!total) return;
+      const visibleCount = Math.min(60, total);
+      const startIndex = total - visibleCount;
+      const vis = state.candles.slice(startIndex);
+
+      const closes = state.candles.map(x => x.close);
+      const ema20Vis = calcEMA(closes, 20).slice(startIndex);
+      const ema50Vis = calcEMA(closes, 50).slice(startIndex);
+      const s = state.signal;
+
+      let minP = Math.min(...vis.map(x => x.low));
+      let maxP = Math.max(...vis.map(x => x.high));
+      if (s) {
+        if (s.strongSup) minP = Math.min(minP, s.strongSup.price);
+        if (s.strongRes) maxP = Math.max(maxP, s.strongRes.price);
+        if (s.sl !== null) {
+          minP = Math.min(minP, s.setupEntry, s.retestEntry, s.sl, s.tp1, s.tp2, s.retestLow);
+          maxP = Math.max(maxP, s.setupEntry, s.retestEntry, s.sl, s.tp1, s.tp2, s.retestHigh);
+        }
+      }
+      const pad = (maxP - minP) * 0.08 || 1;
+      minP -= pad; maxP += pad;
+
+      const pL = 10, pR = 114, pT = 18, pB = 22;
+      const plotW = w - pL - pR, plotH = h - pT - pB;
+      const yOf = (p) => pT + (1 - (p - minP) / (maxP - minP)) * plotH;
+      const step = plotW / vis.length;
+
+      ctx.font = "10.5px system-ui, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      ctx.strokeStyle = "rgba(148,163,184,0.11)";
+      for (let i = 0; i <= 5; i++) {
+        const r = i / 5;
+        const y = pT + r * plotH;
+        const pv = maxP - r * (maxP - minP);
+        ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+        ctx.fillText(`$${fmt(pv)}`, w - pR + 6, y + 4);
+      }
+
+      if (s && s.demandZone && s.supplyZone) {
+        const dy1 = yOf(s.demandZone.high), dy2 = yOf(s.demandZone.low);
+        ctx.fillStyle = "rgba(16, 185, 129, 0.08)";
+        ctx.fillRect(pL, Math.min(dy1, dy2), plotW, Math.max(3, Math.abs(dy2 - dy1)));
+
+        const sy1 = yOf(s.supplyZone.high), sy2 = yOf(s.supplyZone.low);
+        ctx.fillStyle = "rgba(244, 63, 94, 0.08)";
+        ctx.fillRect(pL, Math.min(sy1, sy2), plotW, Math.max(3, Math.abs(sy2 - sy1)));
+      }
+
+      if (s && s.strongSup && s.strongRes) {
+        const drawSR = (srObj, tag, color) => {
+          const y = yOf(srObj.price);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.setLineDash([5, 3]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = color;
+          ctx.font = "bold 9.5px system-ui, sans-serif";
+          ctx.fillText(`${tag} ${srObj.touches}x`, pL + 6, y - 3);
+        };
+        drawSR(s.strongSup, "SUP", "#10b981");
+        drawSR(s.strongRes, "RES", "#f43f5e");
+      }
+
+      const bw = Math.max(3, Math.min(11, step * 0.62));
+      vis.forEach((c, i) => {
+        const cx = pL + i * step + step / 2;
+        const bull = c.close >= c.open;
+        const col = bull ? "#22c55e" : "#ef4444";
+        ctx.strokeStyle = col;
+        ctx.beginPath(); ctx.moveTo(cx, yOf(c.high)); ctx.lineTo(cx, yOf(c.low)); ctx.stroke();
+        const yO = yOf(c.open), yC = yOf(c.close);
+        ctx.fillStyle = col;
+        ctx.fillRect(cx - bw / 2, Math.min(yO, yC), bw, Math.max(2, Math.abs(yC - yO)));
+      });
+
+      const drawLine = (arr, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.beginPath();
+        arr.forEach((v, i) => {
+          const cx = pL + i * step + step / 2, cy = yOf(v);
+          if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+        });
+        ctx.stroke();
+      };
+      drawLine(ema20Vis, "#38bdf8");
+      drawLine(ema50Vis, "#f59e0b");
+
+      // Garis Setup Entry, Retest Entry, SL, TP1, TP2 dengan harga di sebelah kanan chart
+      if (s && s.sl !== null) {
+        const ry1 = yOf(s.retestHigh), ry2 = yOf(s.retestLow);
+        ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
+        ctx.fillRect(pL, Math.min(ry1, ry2), plotW, Math.max(4, Math.abs(ry2 - ry1)));
+
+        const entryTag = s.action.includes("BUY") ? "BUY" : "ENTRY";
+        const lines = [
+          [s.setupEntry, entryTag, "#a78bfa", [5, 3]],
+          [s.retestEntry, "RETEST", "#38bdf8", []],
+          [s.sl, "SL", "#ef4444", [4, 4]],
+          [s.tp1, "TP1", "#22c55e", [2, 3]],
+          [s.tp2, "TP2", "#4ade80", []]
+        ];
+
+        for (const [price, lbl, col, dash] of lines) {
+          const y = yOf(price);
+          ctx.save();
+          ctx.strokeStyle = col;
+          ctx.setLineDash(dash);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pL, y);
+          ctx.lineTo(w - pR, y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Tag harga di sisi kanan grafik
+          ctx.fillStyle = "#060c1a";
+          ctx.fillRect(w - pR + 2, y - 8, pR - 4, 16);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(w - pR + 2, y - 8, pR - 4, 16);
+
+          ctx.fillStyle = col;
+          ctx.font = "bold 9px system-ui, sans-serif";
+          ctx.fillText(`${lbl} ${fmt(price)}`, w - pR + 5, y + 3);
+        }
+      }
+
+      const lastC = vis[vis.length - 1];
+      if (lastC) {
+        const ly = yOf(lastC.close);
+        const liveCol = lastC.close >= lastC.open ? "#22c55e" : "#ef4444";
+        ctx.fillStyle = liveCol;
+        ctx.fillRect(w - pR + 2, ly - 9, pR - 4, 18);
+        ctx.fillStyle = "#051020";
+        ctx.font = "bold 9.5px system-ui, sans-serif";
+        ctx.fillText(`$${fmt(lastC.close)}`, w - pR + 5, ly + 3);
+      }
+    }
+
+    function applyLiveTick(price, tsSec = Math.floor(Date.now() / 1000)) {
+      if (!state.candles.length || Number.isNaN(price) || price <= 0) return;
+      const tfSec = TF_SECONDS[state.tf] || 60;
+      const bucket = tsSec - (tsSec % tfSec);
+      const last = state.candles[state.candles.length - 1];
+
+      if (bucket > last.time) {
+        state.candles.push({ time: bucket, open: last.close, high: Math.max(last.close, price), low: Math.min(last.close, price), close: price });
+        if (state.candles.length > 120) state.candles.shift();
+      } else {
+        last.close = price;
+        last.high = Math.max(last.high, price);
+        last.low = Math.min(last.low, price);
+      }
+
+      drawChart();
+      if (state.signal) renderView();
+    }
+
+    function stopAutoMotion() {
+      if (state.ws) { try { state.ws.close(); } catch (_) {} state.ws = null; }
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+
+    function startAutoMotionWhileOnPage() {
+      stopAutoMotion();
+      const feedUrl = el.feedUrl.value.trim();
+
+      if (state.isBinanceLive) {
+        try {
+          const sym = state.symbol.toLowerCase();
+          const ws = new WebSocket(`wss://stream.binance.com:9443/ws/${sym}@trade`);
+          state.ws = ws;
+          ws.onopen = () => setBadge(`LIVE BERGERAK (${state.symbol} ${state.tf})`, "var(--green)");
+          ws.onmessage = (ev) => {
+            const d = JSON.parse(ev.data);
+            applyLiveTick(parseFloat(d.p), Math.floor((d.T || Date.now()) / 1000));
+          };
+        } catch (_) {}
+      } else if (feedUrl && !isWeekendClosed()) {
+        state.pollTimer = setInterval(async () => {
+          try {
+            const latest = await fetchCustomKlines(feedUrl, state.symbol, state.tf);
+            const topPrice = latest.at(-1)?.close;
+            if (topPrice) applyLiveTick(topPrice);
+          } catch (_) {}
+        }, 5000);
+      }
+    }
+
+    async function reanalyzeNow() {
+      if (state.loading) return;
+      state.loading = true;
+      stopAutoMotion();
+
+      state.symbol = el.pair.value;
+      state.tf = el.tf.value;
+      state.htf = el.htf.value;
+      state.snapshotTime = new Date().toLocaleTimeString("id-ID");
+      setBadge(`Mengambil ${state.symbol}...`, "var(--accent)");
+
+      const feedUrl = el.feedUrl.value.trim();
+
+      try {
+        if (feedUrl) {
+          const [mainC, topC] = await Promise.all([
+            fetchCustomKlines(feedUrl, state.symbol, state.tf),
+            fetchCustomKlines(feedUrl, state.symbol, state.htf)
+          ]);
+          state.candles = mainC;
+          state.htfCandles = topC;
+          state.isBinanceLive = false;
+          setBadge(isWeekendClosed() ? "FEED (WEEKEND CLOSED)" : `FEED AKTIF (${state.snapshotTime})`, isWeekendClosed() ? "var(--amber)" : "var(--green)");
+        } else if (["BTCUSDT", "ETHUSDT", "SOLUSDT"].includes(state.symbol)) {
+          const [mainC, topC] = await Promise.all([
+            fetchBinanceKlines(state.symbol, state.tf, 100),
+            fetchBinanceKlines(state.symbol, state.htf, 100)
+          ]);
+          state.candles = mainC;
+          state.htfCandles = topC;
+          state.isBinanceLive = true;
+          setBadge(`LIVE BERGERAK (${state.snapshotTime})`, "var(--green)");
+        } else {
+          state.candles = [];
+          state.htfCandles = [];
+          state.signal = null;
+          state.isBinanceLive = false;
+          setBadge(isWeekendClosed() ? "XAU/USD CLOSED (Weekend)" : "PERLU URL FEED", "var(--amber)");
+          el.meta.textContent = isWeekendClosed()
+            ? `Analisa ${state.snapshotTime} • XAU/USD libur akhir pekan.`
+            : `Analisa ${state.snapshotTime} • Isi URL Feed Broker / API untuk memuat XAU/USD.`;
+          el.signalHeadline.className = "signal-title wait";
+          el.signalHeadline.textContent = "TIDAK ADA DATA XAU/USD";
+          el.signalTags.innerHTML = "";
+          el.tallyBadges.innerHTML = "";
+          el.buyReasonList.innerHTML = "";
+          el.sellReasonList.innerHTML = "";
+          el.extraNotesBox.innerHTML = "<div>• Isi URL Feed Broker / API untuk menganalisis XAU/USD.</div>";
+          drawChart();
+          return;
+        }
+
+        evaluateProAnalysis();
+        renderView();
+        drawChart();
+        startAutoMotionWhileOnPage();
+      } catch (err) {
+        setBadge("GAGAL AMBIL DATA", "var(--red)");
+        el.signalHeadline.className = "signal-title wait";
+        el.signalHeadline.textContent = "GAGAL MENGAMBIL DATA";
+        el.signalTags.innerHTML = `<span class="tag">${err.message}</span>`;
+      } finally {
+        state.loading = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAutoMotion();
+      } else if (state.candles.length) {
+        reanalyzeNow();
+      }
+    });
+
+    el.pair.addEventListener("change", reanalyzeNow);
+    el.tf.addEventListener("change", reanalyzeNow);
+    el.htf.addEventListener("change", reanalyzeNow);
+    el.rr.addEventListener("change", () => {
+      if (!state.candles.length) return;
+      evaluateProAnalysis();
+      renderView();
+      drawChart();
+    });
+    el.newsMin.addEventListener("change", () => {
+      if (!state.candles.length) return;
+      evaluateProAnalysis();
+      renderView();
+      drawChart();
+    });
+    el.btnAnalyze.addEventListener("click", reanalyzeNow);
+    window.addEventListener("resize", drawChart);
+
+    reanalyzeNow();
+  </script>
+</body>
+</html>
